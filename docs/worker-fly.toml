@@ -1,0 +1,12 @@
+app = "spendops-worker"
+
+[build]
+  dockerfile = ""
+
+[processes]
+  worker = "cd apps/worker && npm run dev"
+
+[env]
+  API_URL = "http://localhost:4000"
+  WORKER_TOKEN = "replace_me"
+  CRON_INTERVAL_MS = "600000"

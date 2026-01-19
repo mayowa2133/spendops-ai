@@ -1,0 +1,20 @@
+# dependencies
+**/node_modules/
+
+# next.js
+apps/web/.next/
+apps/web/out/
+
+# build outputs
+**/dist/
+
+# env / secrets
+.env
+.env.*.local
+
+# prisma sqlite
+apps/api/prisma/*.db
+apps/api/prisma/*.db-journal
+
+# misc
+.DS_Store

@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id
+  email     String   @unique
+  role      String
+  createdAt DateTime @default(now())
+  approvals Approval[]
+  memberships Membership[]
+  sessions Session[]
+}
+
+model Org {
+  id        String   @id
+  name      String
+  createdAt DateTime @default(now())
+  memberships Membership[]
+  sessions Session[]
+  invites Invite[]
+  emailSetting EmailSetting?
+  transactions Transaction[]
+  receipts Receipt[]
+  approvals Approval[]
+  policies Policy[]
+  notifications Notification[]
+  auditEvents AuditEvent[]
+}
+
+model Membership {
+  id        String   @id
+  userId    String
+  orgId     String
+  role      String
+  createdAt DateTime @default(now())
+  user      User @relation(fields: [userId], references: [id])
+  org       Org  @relation(fields: [orgId], references: [id])
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  orgId     String
+  token     String   @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User @relation(fields: [userId], references: [id])
+  org       Org  @relation(fields: [orgId], references: [id])
+}
+
+model Invite {
+  id        String   @id
+  orgId     String
+  email     String
+  role      String
+  token     String   @unique
+  status    String
+  createdAt DateTime @default(now())
+  org       Org @relation(fields: [orgId], references: [id])
+}
+
+model EmailSetting {
+  id        String   @id
+  orgId     String   @unique
+  provider  String
+  from      String
+  apiKey    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  org       Org @relation(fields: [orgId], references: [id])
+}
+
+model Transaction {
+  id               String   @id
+  orgId            String
+  merchant         String
+  amount           Float
+  currency         String
+  occurredAt       DateTime
+  memo             String?
+  status           String
+  category         String
+  hasReceipt       Boolean
+  policyFlags      String
+  approvalRequired Boolean
+  receipts         Receipt[]
+  approvals        Approval[]
+  org              Org @relation(fields: [orgId], references: [id])
+}
+
+model Receipt {
+  id                   String   @id
+  orgId                String
+  fileName             String
+  uploadedAt           DateTime
+  matchedTransactionId String?
+  extractedText        String
+  extractionStatus     String
+  matchStatus          String
+  matchScore           String?
+  transaction          Transaction? @relation(fields: [matchedTransactionId], references: [id])
+  org                  Org @relation(fields: [orgId], references: [id])
+}
+
+model Approval {
+  id             String   @id
+  orgId          String
+  transactionId  String
+  state          String
+  reviewerId     String
+  requiredRole   String
+  createdAt      DateTime
+  updatedAt      DateTime
+  comments       String
+  transaction    Transaction @relation(fields: [transactionId], references: [id])
+  reviewer       User        @relation(fields: [reviewerId], references: [id])
+  org            Org @relation(fields: [orgId], references: [id])
+}
+
+model Policy {
+  id        String   @id
+  orgId     String
+  name      String
+  type      String
+  params    String
+  active    Boolean
+  createdAt DateTime
+  org       Org @relation(fields: [orgId], references: [id])
+}
+
+model Notification {
+  id              String   @id
+  orgId           String
+  type            String
+  message         String
+  relatedEntityId String?
+  createdAt       DateTime
+  read            Boolean
+  org             Org @relation(fields: [orgId], references: [id])
+}
+
+model AuditEvent {
+  id         String   @id
+  orgId      String
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  timestamp  DateTime
+  metadata   String?
+  org        Org @relation(fields: [orgId], references: [id])
+}

@@ -1,0 +1,14 @@
+services:
+  - type: worker
+    name: spendops-worker
+    runtime: node
+    plan: free
+    buildCommand: "cd apps/worker && npm install"
+    startCommand: "cd apps/worker && npm run dev"
+    envVars:
+      - key: API_URL
+        value: http://localhost:4000
+      - key: WORKER_TOKEN
+        value: replace_me
+      - key: CRON_INTERVAL_MS
+        value: "600000"
